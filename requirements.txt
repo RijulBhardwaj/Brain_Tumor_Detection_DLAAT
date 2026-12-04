@@ -1,7 +1,9 @@
-tensorflow==2.16.1
-opencv-python-headless==4.9.0.80
-Pillow==10.3.0
-pandas==2.2.2
-beautifulsoup4==4.12.3
-requests==2.32.2
-lxml==5.2.2
+streamlit==1.68.0
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0
+torchvision==0.29.2
+Pillow==13.0.0.post1
+numpy==2.5.3
+pandas==3.0.5
+matplotlib==3.11.2
+scikit-learn==1.9.1
