@@ -2,8 +2,11 @@ streamlit==1.68.0
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.15.0
 torchvision==0.29.2
-Pillow==13.0.0.post1
+Pillow==13.0.0
 numpy==2.5.3
 pandas==3.0.5
 matplotlib==3.11.2
 scikit-learn==1.9.1
+scipy==1.18.1
+pydicom==3.0.2
+fpdf2==2.9.0

@@ -1,37 +1,41 @@
-import io
 import zipfile
 
 import streamlit as st
-from PIL import Image
 
-from app_pages.common import disclaimer, get_model
+from app_pages.common import disclaimer, get_bundle, tta_toggle
 from btd.batch import run_batch
+from btd.dicom import DicomError, read_upload
 
 disclaimer()
 st.title("Batch mode")
-st.caption("Upload several images (or one ZIP of images) and download the predictions as CSV.")
+st.caption("Upload several images (JPG/PNG/DICOM) or one ZIP and download the predictions as CSV.")
 
-files = st.file_uploader("MRI slices", type=["jpg", "jpeg", "png", "zip"], accept_multiple_files=True, key="batch")
+bundle = get_bundle()
+tta = tta_toggle(bundle)
+EXT = (".jpg", ".jpeg", ".png", ".dcm", ".dicom")
+files = st.file_uploader("MRI slices", type=["jpg", "jpeg", "png", "dcm", "dicom", "zip"],
+                         accept_multiple_files=True, key="batch")
 MAX = 200
 if files:
     items, skipped = [], []
+
+    def add(name, raw):
+        try:
+            items.append((name, read_upload(name, raw)[0]))
+        except DicomError:
+            skipped.append(name)
+
     for f in files:
         if f.name.lower().endswith(".zip"):
             try:
                 with zipfile.ZipFile(f) as z:
                     for n in z.namelist():
-                        if n.lower().endswith((".jpg", ".jpeg", ".png")) and not n.endswith("/"):
-                            try:
-                                items.append((n, Image.open(io.BytesIO(z.read(n))).convert("RGB")))
-                            except Exception:
-                                skipped.append(n)
+                        if n.lower().endswith(EXT) and not n.endswith("/"):
+                            add(n, z.read(n))
             except zipfile.BadZipFile:
                 skipped.append(f.name)
         else:
-            try:
-                items.append((f.name, Image.open(f).convert("RGB")))
-            except Exception:
-                skipped.append(f.name)
+            add(f.name, f.getvalue())
     if len(items) > MAX:
         st.warning(f"Only the first {MAX} images are processed.")
         items = items[:MAX]
@@ -39,9 +43,10 @@ if files:
         st.warning("Could not read: " + ", ".join(skipped))
     if items:
         with st.spinner(f"Analysing {len(items)} images..."):
-            df = run_batch(get_model(), items)
-        st.dataframe(df, use_container_width=True, hide_index=True)
-        st.caption(f"{int(df.flagged.sum())} of {len(df)} images flagged (low confidence or unusual input).")
+            df = run_batch(bundle, items, tta=tta)
+        st.dataframe(df, width="stretch", hide_index=True)
+        st.caption(f"{int(df.flagged.sum())} of {len(df)} images flagged "
+                   f"({int(df.possible_ood.sum())} possible out-of-distribution).")
         st.download_button("Download CSV", df.to_csv(index=False).encode(), "predictions.csv", "text/csv")
 else:
     st.info("Upload images to begin.")

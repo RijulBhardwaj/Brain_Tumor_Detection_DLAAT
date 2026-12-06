@@ -1,213 +1,382 @@
 {
-  "evaluated_on": "held-out test split, n=33 (never used for training or model selection)",
-  "accuracy": 0.8787878787878788,
+  "evaluated_on": "held-out test split, n=450 slices from 41 patients/groups (never used for training, model selection or calibration)",
+  "inference_mode": "TTA (4 views) + temperature scaling",
+  "accuracy": 0.9688888888888889,
+  "accuracy_ci95": [
+    0.9398636863713205,
+    0.989648033126294
+  ],
+  "macro_f1": 0.9746388890826283,
+  "macro_f1_ci95": [
+    0.9432127512776365,
+    0.9911375878550893
+  ],
+  "ece": 0.01784951521290677,
+  "ece_ci95": [
+    0.01218874022418644,
+    0.04098898934803375
+  ],
   "per_class": {
     "no_tumor": {
-      "precision": 0.7647058823529411,
+      "support": 13,
+      "n_groups": 8,
       "recall": 1.0,
-      "f1-score": 0.8666666666666667,
-      "support": 13.0
-    },
-    "tumor": {
       "precision": 1.0,
-      "recall": 0.8,
-      "f1-score": 0.8888888888888888,
-      "support": 20.0
+      "recall_ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "glioma": {
+      "support": 205,
+      "n_groups": 13,
+      "recall": 0.9707317073170731,
+      "precision": 0.9707317073170731,
+      "recall_ci95": [
+        0.9314285714285714,
+        1.0
+      ]
+    },
+    "meningioma": {
+      "support": 101,
+      "n_groups": 11,
+      "recall": 0.9207920792079208,
+      "precision": 0.9893617021276596,
+      "recall_ci95": [
+        0.7856660231660232,
+        0.9891304347826086
+      ]
+    },
+    "pituitary": {
+      "support": 131,
+      "n_groups": 9,
+      "recall": 1.0,
+      "precision": 0.9492753623188406,
+      "recall_ci95": [
+        1.0,
+        1.0
+      ]
     }
+  },
+  "tumour_type_accuracy_among_tumour_slices": 0.9679633867276888,
+  "tumour_type_accuracy_ci95": [
+    0.9376808234421364,
+    0.9892703862660944
+  ],
+  "binary_tumour_vs_none": {
+    "accuracy": 1.0,
+    "accuracy_ci95": [
+      1.0,
+      1.0
+    ],
+    "sensitivity": 1.0,
+    "specificity": 1.0,
+    "n_none": 13,
+    "n_tumour": 437
   },
   "confusion_matrix": {
     "labels": [
       "no_tumor",
-      "tumor"
+      "glioma",
+      "meningioma",
+      "pituitary"
     ],
     "rows": "true",
     "cols": "predicted",
     "matrix": [
       [
         13,
+        0,
+        0,
         0
       ],
       [
-        4,
-        16
+        0,
+        199,
+        1,
+        5
+      ],
+      [
+        0,
+        6,
+        93,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        131
       ]
     ]
   },
-  "validation_accuracy_best_epoch": 0.9090909090909091,
+  "calibration": {
+    "temperature": 1.5379307240398818,
+    "temperature_tta": 1.4138468234006936,
+    "test_uncalibrated": {
+      "accuracy": 0.9711111111111111,
+      "macro_f1": 0.968960593404545,
+      "nll": 0.08072582632303238,
+      "ece": 0.010634232891930445
+    },
+    "test_temperature_scaled": {
+      "accuracy": 0.9711111111111111,
+      "macro_f1": 0.968960593404545,
+      "nll": 0.08738856762647629,
+      "ece": 0.016209952566358817
+    },
+    "test_tta_temperature_scaled": {
+      "accuracy": 0.9688888888888889,
+      "macro_f1": 0.9746388890826283,
+      "nll": 0.08724673837423325,
+      "ece": 0.01784951521290677
+    },
+    "validation_nll": {
+      "plain_T1": 0.2314312756061554,
+      "plain_T": 0.20813041925430298,
+      "tta_T": 0.19077946245670319
+    },
+    "tta_chosen": true,
+    "reliability_bins_uncalibrated": [
+      {
+        "lo": 0.5,
+        "hi": 0.6000000000000001,
+        "n": 5,
+        "confidence": 0.531324028968811,
+        "accuracy": 0.6
+      },
+      {
+        "lo": 0.6000000000000001,
+        "hi": 0.7000000000000001,
+        "n": 6,
+        "confidence": 0.6643439531326294,
+        "accuracy": 0.5
+      },
+      {
+        "lo": 0.7000000000000001,
+        "hi": 0.8,
+        "n": 10,
+        "confidence": 0.7578920722007751,
+        "accuracy": 0.7
+      },
+      {
+        "lo": 0.8,
+        "hi": 0.9,
+        "n": 13,
+        "confidence": 0.8643606901168823,
+        "accuracy": 0.9230769230769231
+      },
+      {
+        "lo": 0.9,
+        "hi": 1.0,
+        "n": 416,
+        "confidence": 0.9954656958580017,
+        "accuracy": 0.9903846153846154
+      }
+    ],
+    "reliability_bins_calibrated": [
+      {
+        "lo": 0.4,
+        "hi": 0.5,
+        "n": 2,
+        "confidence": 0.48973774909973145,
+        "accuracy": 0.5
+      },
+      {
+        "lo": 0.5,
+        "hi": 0.6000000000000001,
+        "n": 10,
+        "confidence": 0.5646282434463501,
+        "accuracy": 0.6
+      },
+      {
+        "lo": 0.6000000000000001,
+        "hi": 0.7000000000000001,
+        "n": 10,
+        "confidence": 0.6659046411514282,
+        "accuracy": 0.7
+      },
+      {
+        "lo": 0.7000000000000001,
+        "hi": 0.8,
+        "n": 12,
+        "confidence": 0.7546274065971375,
+        "accuracy": 0.9166666666666666
+      },
+      {
+        "lo": 0.8,
+        "hi": 0.9,
+        "n": 22,
+        "confidence": 0.8520402312278748,
+        "accuracy": 0.8636363636363636
+      },
+      {
+        "lo": 0.9,
+        "hi": 1.0,
+        "n": 394,
+        "confidence": 0.9863459467887878,
+        "accuracy": 0.9974619289340102
+      }
+    ]
+  },
+  "ood": {
+    "proxy_ood_set": "192 non-MRI images (crops of 2 photographs, noise, gradients); in-distribution = test split (n=450)",
+    "auroc": {
+      "mahalanobis": 0.9999768518518518,
+      "energy": 0.9507291666666665,
+      "msp": 0.8877314814814815
+    },
+    "tpr_at_val95": {
+      "mahalanobis": {
+        "ood_detected": 1.0,
+        "in_dist_flagged": 0.05555555555555555
+      },
+      "energy": {
+        "ood_detected": 0.65625,
+        "in_dist_flagged": 0.006666666666666667
+      },
+      "msp": {
+        "ood_detected": 0.15625,
+        "in_dist_flagged": 0.011111111111111112
+      }
+    },
+    "primary": "mahalanobis"
+  },
+  "ood_thresholds": {
+    "mahalanobis": 1129.53564453125,
+    "energy": -2.8729257583618164,
+    "msp": 0.40289950370788574
+  },
+  "best_val_macro_f1": 0.9208274733952544,
   "split_sizes": {
-    "train": 162,
-    "val": 33,
-    "test": 33
+    "train": {
+      "slices": 2254,
+      "groups": 203,
+      "per_class": {
+        "no_tumor": 61,
+        "glioma": 1016,
+        "meningioma": 506,
+        "pituitary": 671
+      }
+    },
+    "val": {
+      "slices": 447,
+      "groups": 40,
+      "per_class": {
+        "no_tumor": 13,
+        "glioma": 205,
+        "meningioma": 101,
+        "pituitary": 128
+      }
+    },
+    "test": {
+      "slices": 450,
+      "groups": 41,
+      "per_class": {
+        "no_tumor": 13,
+        "glioma": 205,
+        "meningioma": 101,
+        "pituitary": 131
+      }
+    }
   },
   "dataset": {
-    "files_in_zip": 506,
-    "unique_images": 228,
-    "exact_duplicates_removed": 278,
-    "per_class": {
-      "no_tumor": 87,
-      "tumor": 141
+    "figshare": "Cheng et al. 2015, 3,064 slices / 233 patients (HF mirror MedOtter/Figshare_Brain_Tumor)",
+    "no_tumor": "87 unique Kaggle 'no' images (archive.zip), grouped by near-duplicate hash",
+    "kaggle_archive": {
+      "files_in_zip": 506,
+      "unique_images": 228,
+      "exact_duplicates_removed": 278,
+      "per_class": {
+        "no_tumor": 87,
+        "tumor": 141
+      }
     }
   },
   "training": {
-    "model": "torchvision mobilenet_v3_small (ImageNet init), full fine-tune",
-    "epochs": 30,
-    "batch_size": 16,
-    "lr": 0.0003,
+    "model": "torchvision mobilenet_v3_small (ImageNet init), full fine-tune, 4 classes",
+    "epochs": 12,
+    "batch_size": 32,
+    "lr": 0.0006,
     "seed": 42,
     "image_size": 224,
-    "split": "stratified, grouped by near-duplicate perceptual hash (no patient IDs available)",
+    "loss": "class-weighted cross-entropy",
+    "model_selection": "best validation macro-F1",
+    "split": "StratifiedGroupKFold, patient-level (Figshare PID) / near-duplicate-group (Kaggle)",
     "history": [
       {
         "epoch": 1,
-        "train_loss": 0.5855338637843545,
-        "val_accuracy": 0.3939393939393939
+        "train_loss": 1.174176203485284,
+        "val_accuracy": 0.610738255033557,
+        "val_macro_f1": 0.5942864515428075
       },
       {
         "epoch": 2,
-        "train_loss": 0.3929662213281349,
-        "val_accuracy": 0.45454545454545453
+        "train_loss": 0.42809181877915164,
+        "val_accuracy": 0.8008948545861297,
+        "val_macro_f1": 0.8131546347951087
       },
       {
         "epoch": 3,
-        "train_loss": 0.29912643677290573,
-        "val_accuracy": 0.5757575757575758
+        "train_loss": 0.24725281951590355,
+        "val_accuracy": 0.7583892617449665,
+        "val_macro_f1": 0.7322353934930337
       },
       {
         "epoch": 4,
-        "train_loss": 0.19933532822279282,
-        "val_accuracy": 0.6060606060606061
+        "train_loss": 0.16462598457773808,
+        "val_accuracy": 0.5458612975391499,
+        "val_macro_f1": 0.48733450839503484
       },
       {
         "epoch": 5,
-        "train_loss": 0.22081727132109213,
-        "val_accuracy": 0.6363636363636364
+        "train_loss": 0.12258974402918156,
+        "val_accuracy": 0.7829977628635347,
+        "val_macro_f1": 0.806477952542334
       },
       {
         "epoch": 6,
-        "train_loss": 0.11847937953324965,
-        "val_accuracy": 0.6666666666666666
+        "train_loss": 0.09538460304397021,
+        "val_accuracy": 0.8165548098434005,
+        "val_macro_f1": 0.8477127985454402
       },
       {
         "epoch": 7,
-        "train_loss": 0.24503167771538834,
-        "val_accuracy": 0.7272727272727273
+        "train_loss": 0.07743970467027247,
+        "val_accuracy": 0.8612975391498882,
+        "val_macro_f1": 0.8801562015433169
       },
       {
         "epoch": 8,
-        "train_loss": 0.09768916960851645,
-        "val_accuracy": 0.8181818181818182
+        "train_loss": 0.05611808017597012,
+        "val_accuracy": 0.8590604026845637,
+        "val_macro_f1": 0.8841393543626384
       },
       {
         "epoch": 9,
-        "train_loss": 0.10782801792209531,
-        "val_accuracy": 0.8484848484848485
+        "train_loss": 0.04518007855042617,
+        "val_accuracy": 0.8769574944071589,
+        "val_macro_f1": 0.9001724971806009
       },
       {
         "epoch": 10,
-        "train_loss": 0.08086267555201496,
-        "val_accuracy": 0.9090909090909091
+        "train_loss": 0.03383988403478024,
+        "val_accuracy": 0.9060402684563759,
+        "val_macro_f1": 0.9208157363248511
       },
       {
         "epoch": 11,
-        "train_loss": 0.043511814909216795,
-        "val_accuracy": 0.8787878787878788
+        "train_loss": 0.027640871490420445,
+        "val_accuracy": 0.9038031319910514,
+        "val_macro_f1": 0.9208274733952544
       },
       {
         "epoch": 12,
-        "train_loss": 0.044885174911699174,
-        "val_accuracy": 0.6666666666666666
-      },
-      {
-        "epoch": 13,
-        "train_loss": 0.14157038729315924,
-        "val_accuracy": 0.6666666666666666
-      },
-      {
-        "epoch": 14,
-        "train_loss": 0.05265741542349627,
-        "val_accuracy": 0.696969696969697
-      },
-      {
-        "epoch": 15,
-        "train_loss": 0.054257945973932006,
-        "val_accuracy": 0.7272727272727273
-      },
-      {
-        "epoch": 16,
-        "train_loss": 0.030587507480824436,
-        "val_accuracy": 0.7878787878787878
-      },
-      {
-        "epoch": 17,
-        "train_loss": 0.09500667998239536,
-        "val_accuracy": 0.8181818181818182
-      },
-      {
-        "epoch": 18,
-        "train_loss": 0.02719573232770702,
-        "val_accuracy": 0.8181818181818182
-      },
-      {
-        "epoch": 19,
-        "train_loss": 0.018974553310760745,
-        "val_accuracy": 0.8181818181818182
-      },
-      {
-        "epoch": 20,
-        "train_loss": 0.05530601174191192,
-        "val_accuracy": 0.8181818181818182
-      },
-      {
-        "epoch": 21,
-        "train_loss": 0.049727510177978766,
-        "val_accuracy": 0.8181818181818182
-      },
-      {
-        "epoch": 22,
-        "train_loss": 0.03317633103349327,
-        "val_accuracy": 0.7878787878787878
-      },
-      {
-        "epoch": 23,
-        "train_loss": 0.03163856815224812,
-        "val_accuracy": 0.8181818181818182
-      },
-      {
-        "epoch": 24,
-        "train_loss": 0.02871077921655443,
-        "val_accuracy": 0.8484848484848485
-      },
-      {
-        "epoch": 25,
-        "train_loss": 0.060296566834972226,
-        "val_accuracy": 0.8484848484848485
-      },
-      {
-        "epoch": 26,
-        "train_loss": 0.05281248822072406,
-        "val_accuracy": 0.8181818181818182
-      },
-      {
-        "epoch": 27,
-        "train_loss": 0.020712400775080846,
-        "val_accuracy": 0.8181818181818182
-      },
-      {
-        "epoch": 28,
-        "train_loss": 0.008974338962156096,
-        "val_accuracy": 0.8181818181818182
-      },
-      {
-        "epoch": 29,
-        "train_loss": 0.01878917999105689,
-        "val_accuracy": 0.8484848484848485
-      },
-      {
-        "epoch": 30,
-        "train_loss": 0.012452233226302966,
-        "val_accuracy": 0.9090909090909091
+        "train_loss": 0.02654287081539049,
+        "val_accuracy": 0.9038031319910514,
+        "val_macro_f1": 0.9128131203924991
       }
     ],
-    "train_seconds": 154
+    "train_seconds": 1301
   }
 }

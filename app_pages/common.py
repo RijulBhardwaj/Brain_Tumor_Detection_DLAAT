@@ -16,9 +16,15 @@ def disclaimer():
 
 
 @st.cache_resource(show_spinner="Loading model...")
-def get_model():
-    from btd.model import load_model
-    return load_model()
+def get_bundle():
+    from btd.infer import load_bundle
+    return load_bundle()
+
+
+def tta_toggle(bundle) -> bool:
+    return st.sidebar.toggle("Test-time augmentation (4 views, ~4x slower)", value=bundle.tta_default,
+                             help="Averages the model output over the image, its mirror and two small "
+                                  "rotations. Whether it helps is measured on the Model card.")
 
 
 def load_metrics():

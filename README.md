@@ -2,42 +2,56 @@
 
 > **Not a medical device.** Educational and research decision-support demo only. Never use it for diagnosis or treatment decisions.
 
-A Streamlit app that classifies a 2D brain MRI slice as *tumour* / *no tumour*, explains the output with a Grad-CAM overlay, and warns when the input or the prediction looks unreliable.
+A Streamlit app that classifies a 2D brain MRI slice as *glioma / meningioma / pituitary tumour / no tumour*, gives **calibrated** probabilities, a Grad-CAM overlay, an embedding-based **out-of-distribution** flag, accepts **DICOM**, and exports a **PDF report**.
 
-**For:** students and researchers who want to see an end-to-end, honestly evaluated small medical-imaging classifier. **Not for:** clinicians or patients.
+## Who it's for / business value
+Students, ML engineers and research teams who need an honestly evaluated, reproducible medical-imaging baseline: patient-level split, confidence intervals, calibration and OOD checks, and a DICOM-in / PDF-out workflow that can be shown to non-ML colleagues. **Not for** clinicians or patients; it is not validated or regulated.
 
 ## Features
-- **Screen a slice:** class probabilities, Grad-CAM overlay, warnings (non-grayscale / colourful input, tiny or flat images, bright background, odd aspect ratio, top probability < 80%).
-- **Batch mode:** upload several images or a ZIP, get a table and a CSV (`prediction`, probabilities, `flagged`, `warnings`).
-- **Model card:** real test metrics, confusion matrix, data source, limitations.
+- **Screen a slice** (JPG/PNG/DICOM): 4-class probabilities (temperature-scaled), Grad-CAM, warnings (colour/contrast/size heuristics + Mahalanobis OOD flag), optional test-time augmentation, PDF report.
+- **DICOM** via pydicom: rescale slope/intercept, window, MONOCHROME1, multi-frame (middle frame). Patient identifiers are never read, shown or put in the PDF.
+- **Batch mode:** images, DICOM or a ZIP -> table + CSV (`prediction`, probabilities, `flagged`, `possible_ood`).
+- **Model card:** metrics with patient-level bootstrap CIs, confusion matrix, reliability plot, TTA and OOD results.
+
+## Metrics (held-out test split: held-out test split, n=450 slices from 41 patients/groups (never used for training, model selection or calibration))
+Inference mode: TTA (4 views) + temperature scaling. Patient-level cluster bootstrap, 2,000 resamples, 95% CI.
+
+| class | precision | recall | recall 95% CI | support |
+|---|---|---|---|---|
+| no_tumor | 1.000 | 1.000 | [1.000, 1.000] | 13 (8 patients/groups) |
+| glioma | 0.971 | 0.971 | [0.931, 1.000] | 205 (13 patients/groups) |
+| meningioma | 0.989 | 0.921 | [0.786, 0.989] | 101 (11 patients/groups) |
+| pituitary | 0.949 | 1.000 | [1.000, 1.000] | 131 (9 patients/groups) |
+
+- Accuracy **96.9%** [0.940, 0.990]; macro-F1 0.975 [0.943, 0.991].
+- Tumour type among true tumour slices: 96.8% [0.938, 0.989] (within-source, the most meaningful number).
+- Tumour vs none: 100.0%, but only 13 no-tumour test slices and they come from a different source, so this is likely inflated by source differences.
+- Calibration (test): ECE 0.011 uncalibrated -> 0.016 with temperature T=1.54 (fitted on validation); NLL 0.081 -> 0.087.
+- TTA (4 views): accuracy 96.9% vs 97.1% without; test ECE 0.018 vs 0.016. TTA won on validation NLL and is the default, but on test it is not clearly better; it is a toggle.
+- OOD AUROC (test MRI vs 192 non-MRI images (crops of 2 photographs, noise, gradients)): Mahalanobis 1.000, energy 0.951, max-softmax 0.888. Easy non-MRI proxy; not proof for other MRI sequences or organs.
+
+**Before -> after.** Before: binary tumour/no tumour, 228 unique Kaggle images, 87.9% accuracy on n=33 (patient IDs unavailable, possible leakage, uncalibrated). After: 4-class, 3,064 Figshare slices from 233 patients + 87 Kaggle no-tumour images, patient-level split, n=450 test slices. The numbers are not directly comparable (different task and data).
+
+## Data and licence
+- Figshare brain tumour dataset, Cheng et al. 2015 (DOI 10.6084/m9.figshare.1512427): 3,064 T1-CE slices, 233 patients. Read from the Hugging Face mirror `MedOtter/Figshare_Brain_Tumor`, whose card states **CC BY 4.0**. The Figshare API returned an empty licence field when checked, so confirm on the Figshare record before redistributing. Not stored in this repo; please cite Cheng et al.
+- No-tumour class: 87 unique images from `archive.zip` (Kaggle, Navoneel Chakrabarty); licence not stated.
 
 ## How it works
-`btd/` holds the logic (data, model + Grad-CAM, checks, batch); `app_pages/` and `streamlit_app.py` are the thin UI. The model is torchvision MobileNetV3-Small (ImageNet initialisation, downloaded once from download.pytorch.org), fully fine-tuned for 30 epochs on CPU (about 2.5 min). `python train.py` reproduces `weights/mobilenetv3_small_brain_mri.pt` (6 MB) and `metrics.json` (seed 42).
-
-Data: `archive.zip` (Kaggle "Brain MRI Images for Brain Tumor Detection", Navoneel Chakrabarty). 506 files, of which 278 are byte-identical duplicates (the zip contains two copies plus repeats) -> **228 unique images** (141 tumour, 87 no tumour). Split 162 / 33 / 33 (train / val / test), stratified and grouped by perceptual-hash near-duplicates because the dataset has **no patient IDs**; the best epoch is chosen on validation only.
-
-## Metrics (held-out test split, n = 33, from `metrics.json`)
-| class | precision | recall | F1 | support |
-|---|---|---|---|---|
-| no_tumor | 0.765 | 1.000 | 0.867 | 13 |
-| tumor | 1.000 | 0.800 | 0.889 | 20 |
-
-Accuracy 87.9% (29/33). Confusion matrix (rows true, cols predicted): no_tumor [13, 0], tumor [4, 16]. Best validation accuracy 90.9% (n = 33). With 33 test images the uncertainty is large (one image = 3 points).
+`btd/` = logic (data, model, calibration, OOD, DICOM, report, inference); `app_pages/` + `streamlit_app.py` = thin UI. MobileNetV3-Small (ImageNet init), 12 epochs on CPU, class-weighted loss, checkpoint by validation macro-F1. Preprocessing crops to the foreground and pads to a square to reduce source-specific borders. Split: StratifiedGroupKFold (patient ID for Figshare, near-duplicate hash group for Kaggle), asserted leak-free. Temperature fitted on validation; Mahalanobis (tied covariance on 576-d embeddings, trained on train split) thresholded at the 95th percentile of validation scores.
 
 ## Limitations
-- Tiny, single-source dataset; will not generalise to other scanners, sequences or planes.
-- Possible patient-level leakage between splits (no patient IDs), which would inflate the numbers.
-- Binary output only; Grad-CAM is not a segmentation; probabilities are uncalibrated.
-- The input checks are heuristics, not a validated OOD detector.
-- Dataset licence is not stated in this repo or the archive; check the Kaggle page before reuse or redistribution.
+- Two-hospital, T1-CE-only tumour data; will not generalise to other scanners/sequences/planes.
+- No-tumour class is tiny and from a different source (source confound).
+- By construction ~5% of genuine slices are OOD-flagged. Calibration holds only for similar data.
+- Slices, not volumes; Grad-CAM is not segmentation. Not clinically validated.
 
 ## Run locally
 ```
 pip install -r requirements.txt
 streamlit run streamlit_app.py
-pip install -r requirements-dev.txt && pytest      # tests
-python train.py                                    # optional: retrain
+pip install -r requirements-dev.txt && pytest -q -m "not network"
+python train.py          # downloads ~700 MB of Figshare shards to .cache/, ~20 min on 4 CPU cores
 ```
 
 ## Deploy
-share.streamlit.io, main file `streamlit_app.py`. No secrets needed; weights are in the repo.
+share.streamlit.io: branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13. No secrets. Weights (6 MB) are in the repo.

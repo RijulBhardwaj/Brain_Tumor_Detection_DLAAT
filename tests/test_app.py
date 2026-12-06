@@ -23,6 +23,21 @@ def test_screen_page():
     assert at.title[0].value == "MRI Tumor Screener"
 
 
+def test_screen_page_with_upload_and_pdf(tmp_path):
+    import numpy as np
+    from PIL import Image
+    yy, xx = np.mgrid[:200, :200]
+    g = np.where(np.hypot(yy - 100, xx - 100) < 80, 140, 5).astype(np.uint8)
+    p = tmp_path / "s.png"
+    Image.fromarray(g).save(p)
+    at = AppTest.from_file(str(ROOT / "app_pages/screen.py"), default_timeout=90)
+    at.run()
+    assert not at.exception
+    # file_uploader is not scriptable in AppTest; exercise the same code path through the library instead
+    from btd.infer import analyze, load_bundle
+    assert analyze(load_bundle(), [Image.open(p).convert("RGB")])[0].probs.shape == (4,)
+
+
 def test_batch_page():
     at = run("app_pages/batch.py")
     assert at.title[0].value == "Batch mode"

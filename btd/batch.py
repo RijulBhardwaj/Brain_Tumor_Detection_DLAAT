@@ -2,22 +2,23 @@
 from __future__ import annotations
 
 import pandas as pd
+from PIL import Image
 
-from .checks import input_warnings, prediction_warnings
-from .model import CLASSES, predict_proba
+from .infer import Bundle, analyze
+from .model import CLASSES
 
 
-def run_batch(model, items: list[tuple[str, "Image.Image"]]) -> pd.DataFrame:
+def run_batch(bundle: Bundle, items: list[tuple[str, Image.Image]], tta: bool = False) -> pd.DataFrame:
     rows = []
     for name, img in items:
-        p = predict_proba(model, [img])[0]
-        warns = input_warnings(img) + prediction_warnings(p)
+        r = analyze(bundle, [img], tta=tta)[0]
         rows.append({
             "file": name,
-            "prediction": CLASSES[int(p.argmax())],
-            **{f"p_{c}": round(float(p[i]), 4) for i, c in enumerate(CLASSES)},
-            "confidence": round(float(p.max()), 4),
-            "flagged": bool(warns),
-            "warnings": " | ".join(warns),
+            "prediction": CLASSES[r.top],
+            **{f"p_{c}": round(float(r.probs[i]), 4) for i, c in enumerate(CLASSES)},
+            "confidence": round(float(r.probs.max()), 4),
+            "flagged": bool(r.warnings),
+            "possible_ood": r.ood_flag,
+            "warnings": " | ".join(r.warnings),
         })
     return pd.DataFrame(rows)
