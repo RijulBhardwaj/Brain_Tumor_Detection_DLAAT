@@ -1,5 +1,7 @@
 # MRI Tumor Screener
 
+**Live app:** [https://rijulbhardwaj-brain-tumor-detection-dlaat-streamlit-app-in24h2.streamlit.app/](https://rijulbhardwaj-brain-tumor-detection-dlaat-streamlit-app-in24h2.streamlit.app/)
+
 > **Not a medical device.** Educational and research decision-support demo only. Never use it for diagnosis or treatment decisions.
 
 A Streamlit app that classifies a 2D brain MRI slice as *glioma / meningioma / pituitary tumour / no tumour*, gives **calibrated** probabilities, a Grad-CAM overlay, an embedding-based **out-of-distribution** flag, accepts **DICOM**, and exports a **PDF report**.
