@@ -1,0 +1,9 @@
+line-length = 110
+target-version = "py313"
+
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]  # long prose strings in UI text; formatter not enforced
+
+[lint.per-file-ignores]
+"train.py" = ["E501", "E702", "E731", "B023"]

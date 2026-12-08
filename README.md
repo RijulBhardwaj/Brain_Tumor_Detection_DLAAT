@@ -1,402 +1,87 @@
+# MRI Tumor Screener
 
-<p align="center"><img src="https://raw.githubusercontent.com/Oct4Pie/brain-tumor-detection/main/logo/brain.png" width="10%" style="margin: 0px; transform: translateY(-50%)">
-</p>
+**Live app:** [https://rijulbhardwaj-brain-tumor-detection-dlaat-streamlit-app-in24h2.streamlit.app/](https://rijulbhardwaj-brain-tumor-detection-dlaat-streamlit-app-in24h2.streamlit.app/)
 
-# Brain-tumor-detection (CNN)
-<img src="https://i.imgur.com/C0rTivW.png">
+> **Not a medical device.** Educational and research decision-support demo only. Never use it for diagnosis or treatment decisions.
 
-## About
-This program is designed to facilitate the diagnosis of brain tumors from 2D MRI scan images, ensuring both accuracy and timeliness. The model is created using the TensorFlow API in Python, leveraging the high-level Keras API. The image classifier is based on a deep Convolutional Neural Network (CNN). For more information, try the [Streamlit app](https://brain-tumor-detection0.streamlit.app).
+A Streamlit app that classifies a 2D brain MRI slice as *glioma / meningioma / pituitary tumour / no tumour*, gives **calibrated** probabilities, a Grad-CAM overlay, an embedding-based **out-of-distribution** flag, accepts **DICOM**, and exports a **PDF report**.
 
-## Model Information
-### Model Summary
-```
-Model: "sequential"
-┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
-┃ Layer (type)                         ┃ Output Shape                ┃         Param # ┃
-┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
-│ conv2d (Conv2D)                      │ (None, 50, 50, 32)          │             896 │
-├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
-│ max_pooling2d (MaxPooling2D)         │ (None, 25, 25, 32)          │               0 │
-├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
-│ conv2d_1 (Conv2D)                    │ (None, 25, 25, 64)          │          18,496 │
-├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
-│ max_pooling2d_1 (MaxPooling2D)       │ (None, 12, 12, 64)          │               0 │
-├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
-│ dropout (Dropout)                    │ (None, 12, 12, 64)          │               0 │
-├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
-│ flatten (Flatten)                    │ (None, 9216)                │               0 │
-├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
-│ dense (Dense)                        │ (None, 128)                 │       1,179,776 │
-├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
-│ dense_1 (Dense)                      │ (None, 1)                   │             129 │
-└──────────────────────────────────────┴─────────────────────────────┴─────────────────┘
- Total params: 3,597,893 (13.72 MB)
- Trainable params: 1,199,297 (4.57 MB)
- Non-trainable params: 0 (0.00 B)
- Optimizer params: 2,398,596 (9.15 MB)
-```
-### Model Report
+[![CI](https://github.com/RijulBhardwaj/brain_tumor_detection_dlaat/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/brain_tumor_detection_dlaat/actions/workflows/ci.yml) [![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/brain_tumor_detection_dlaat&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
 
-```
-              precision    recall  f1-score   support
+## Screenshots
 
-           0       1.00      1.00      1.00       209
-           1       1.00      0.99      1.00       191
+![Screen a slice: class, calibrated probability and Grad-CAM overlay](docs/screenshots/screen.png)
+![Model card page](docs/screenshots/model-card.png)
 
-    accuracy                           1.00       400
-   macro avg       1.00      1.00      1.00       400
-weighted avg       1.00      1.00      1.00       400
+## Quick start
+
+```bash
+pip install -r requirements.txt
+streamlit run streamlit_app.py   # upload an MRI slice (JPG/PNG/DICOM) on the first page
 ```
 
-## Installation
-To set up the project locally, follow these steps:
+## Use cases
 
-1. **Clone the repository:**
-    ```sh
-    git clone https://github.com/Oct4Pie/brain-tumor-detection.git
-    cd brain-tumor-detection
-    ```
+- A student or ML engineer who needs an honestly evaluated, reproducible medical-imaging baseline: patient-level split, confidence intervals, calibration and OOD checks.
+- A research team demonstrating a DICOM-in, PDF-out workflow to non-ML colleagues.
+- Teaching calibration, Grad-CAM and out-of-distribution detection on a real imaging task.
 
-2. **Create and activate a virtual environment (Python 3.9+):**
-    ```sh
-    python3 -m venv venv
-    source venv/bin/activate
-    ```
+**Not for** clinicians or patients; it is not validated or regulated.
 
-3. **Install the required packages:**
-    ```sh
-    pip install -r requirements.txt
-    ```
+## Features
 
-4. **Run the Streamlit app:**
-    ```sh
-    streamlit run app.py
-    ```
+- **Screen a slice** (JPG/PNG/DICOM): 4-class probabilities (temperature-scaled), Grad-CAM, warnings (colour/contrast/size heuristics + Mahalanobis OOD flag), optional test-time augmentation, PDF report.
+- **DICOM** via pydicom: rescale slope/intercept, window, MONOCHROME1, multi-frame (middle frame). Patient identifiers are never read, shown or put in the PDF.
+- **Batch mode:** images, DICOM or a ZIP -> table + CSV (`prediction`, probabilities, `flagged`, `possible_ood`).
+- **Model card:** metrics with patient-level bootstrap CIs, confusion matrix, reliability plot, TTA and OOD results.
 
-## Usage
-### Streamlit Web App
-- Test out the pre-made samples or
-- Upload an MRI image via the Streamlit interface.
-- The app will automatically crop the image to the brain area, analyze it, and display the results, including whether a tumor is detected and the confidence of the prediction.
+## Metrics
 
-### Running the Model
-- The model can be trained, evaluated, and used for predictions using the provided Python scripts. Make sure to adjust the file paths and parameters as needed. Please refer to [Model Details and Training Process](#more-info-model-details-and-training-process)
+Held-out test split: n=450 slices from 41 patients/groups, never used for training, model selection or calibration. Inference mode: TTA (4 views) + temperature scaling. Patient-level cluster bootstrap, 2,000 resamples, 95% CI.
 
+| class | precision | recall | recall 95% CI | support |
+|---|---|---|---|---|
+| no_tumor | 1.000 | 1.000 | [1.000, 1.000] | 13 (8 patients/groups) |
+| glioma | 0.971 | 0.971 | [0.931, 1.000] | 205 (13 patients/groups) |
+| meningioma | 0.989 | 0.921 | [0.786, 0.989] | 101 (11 patients/groups) |
+| pituitary | 0.949 | 1.000 | [1.000, 1.000] | 131 (9 patients/groups) |
 
-## File Structure
-```
-├── README.md
-├── app.py                    # Main entry point for the Streamlit application
-├── logo
-│   └── brain.png          
-├── model
-│   ├── __init__.py        
-│   ├── class_rep.py          # Script for generating classification reports
-│   ├── mask.py               # Functions for cropping and classifying MRI images
-│   ├── modeler.py            # Code for training the model
-│   ├── plot.py               # Script for plotting model metrics
-│   ├── predict.py            # Script for making predictions using the trained model
-│   └── predictor.py          # Script for doing tests & predictions
-├── package.json
-├── pages
-│   ├── __init__.py     
-│   ├── _pages
-│   │   ├── __init__.py    
-│   │   ├── about.py          # Script for the "About" page
-│   │   ├── components.py     # Script for UI templates
-│   │   ├── github.py         # Script for the "GitHub" page
-│   │   ├── home.py           # Script for the home page of the application
-│   │   ├── try_it.py         # Script for a page where users can try out the model
-│   │   └── utils.py          # Utility used across different pages
-│   ├── components
-│   │   ├── github_card.html  # template for displaying GitHub profile
-│   │   ├── github_iframe.html  # template for embedding the repo
-│   │   └── title.html        # HTML template for the main title component
-│   ├── css
-│   │   └── streamlit.css     # Custom CSS for Streamlit
-│   └── samples     # Sample cropped MRI validation images
-│       ├── cropped_gg (18).jpg 
-│       ├── cropped_gg (497).jpg
-│       ├── cropped_no112.jpg
-│       ├── cropped_no153.jpg
-│       ├── cropped_no997.jpg
-│       └── cropped_y549.jpg 
-├── requirements.txt          # List of Python dependencies
-└── temp.png
+- Accuracy **96.9%** [0.940, 0.990]; macro-F1 0.975 [0.943, 0.991].
+- Tumour type among true tumour slices: 96.8% [0.938, 0.989] (within-source, the most meaningful number).
+- Tumour vs none: 100.0%, but only 13 no-tumour test slices and they come from a different source, so this is likely inflated by source differences.
+- Calibration (test): ECE 0.011 uncalibrated -> 0.016 with temperature T=1.54 (fitted on validation); NLL 0.081 -> 0.087.
+- TTA (4 views): accuracy 96.9% vs 97.1% without; test ECE 0.018 vs 0.016. TTA won on validation NLL and is the default, but on test it is not clearly better; it is a toggle.
+- OOD AUROC (test MRI vs 192 non-MRI images (crops of 2 photographs, noise, gradients)): Mahalanobis 1.000, energy 0.951, max-softmax 0.888. Easy non-MRI proxy; not proof for other MRI sequences or organs.
+
+**Before -> after.** Before: binary tumour/no tumour, 228 unique Kaggle images, 87.9% accuracy on n=33 (patient IDs unavailable, possible leakage, uncalibrated). After: 4-class, 3,064 Figshare slices from 233 patients + 87 Kaggle no-tumour images, patient-level split, n=450 test slices. The numbers are not directly comparable (different task and data).
+
+## Data and licences
+
+- Figshare brain tumour dataset, Cheng et al. 2015 (DOI 10.6084/m9.figshare.1512427): 3,064 T1-CE slices, 233 patients. Read from the Hugging Face mirror `MedOtter/Figshare_Brain_Tumor`, whose card states **CC BY 4.0**. The Figshare API returned an empty licence field when checked, so confirm on the Figshare record before redistributing. Not stored in this repo; please cite Cheng et al.
+- No-tumour class: 87 unique images from `archive.zip` (Kaggle, Navoneel Chakrabarty); licence not stated.
+
+## How it works
+
+`btd/` = logic (data, model, calibration, OOD, DICOM, report, inference); `app_pages/` + `streamlit_app.py` = thin UI. MobileNetV3-Small (ImageNet init), 12 epochs on CPU, class-weighted loss, checkpoint by validation macro-F1. Preprocessing crops to the foreground and pads to a square to reduce source-specific borders. Split: StratifiedGroupKFold (patient ID for Figshare, near-duplicate hash group for Kaggle), asserted leak-free. Temperature fitted on validation; Mahalanobis (tied covariance on 576-d embeddings, trained on train split) thresholded at the 95th percentile of validation scores.
+
+## Limitations
+
+- Two-hospital, T1-CE-only tumour data; will not generalise to other scanners/sequences/planes.
+- No-tumour class is tiny and from a different source (source confound).
+- By construction ~5% of genuine slices are OOD-flagged. Calibration holds only for similar data.
+- Slices, not volumes; Grad-CAM is not segmentation. Not clinically validated.
+
+## Tests and retraining
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q -m "not network"   # 26 tests, including an AppTest smoke test per page
+ruff check .
+python train.py                         # retrain: downloads ~700 MB of Figshare shards to .cache/, ~20 min on 4 CPU cores
 ```
 
-## Acknowledgements
-- [Brain Tumor Classification (MRI)](https://www.kaggle.com/sartajbhuvaji/brain-tumor-classification-mri) (datasets)
-- [Brain MRI Images for Brain Tumor Detection](https://www.kaggle.com/navoneel/brain-mri-images-for-brain-tumor-detection) (datasets)
-- [MRI Based Brain Tumor Images](https://www.kaggle.com/mhantor/mri-based-brain-tumor-images) (datasets)
-- [Starter: Brain MRI Images for Brain](https://www.kaggle.com/kerneler/starter-brain-mri-images-for-brain-b5be8b94-c) (datasets and inspiration)
+CI runs the tests and lint.
 
----
+## Deploy
 
-## More Info: Model Details and Training Process
-
-### Overview
-
-This section provides a more in-depth explanation of the Convolutional Neural Network (CNN) model used for the project, detailing the model architecture, training process, and how predictions are made. I will try to explain each utility with its features, role, and why they are used.
-
-### Model Architecture
-
-The model is designed using TensorFlow and Keras and consists of several layers, including convolutional, pooling, dropout, and dense layers. The architecture is specifically tailored for binary classification of MRI images to detect the presence of brain tumors.
-
-#### Layers
-
-1. **Input Layer**
-   - **Shape**: (50, 50, 3)
-   - **Description**: Accepts color images resized to 50x50 pixels (best based on avaiable resolutions and reasonable memory usage).
-   - **Reason**: Standardizes the input size for the model to ensure consistency across all images.
-
-2. **First Convolutional Layer**
-   - **Filters**: 32
-   - **Kernel Size**: (3, 3)
-   - **Activation**: ReLU
-   - **Padding**: SAME
-   - **Description**: Extracts features from the input image using 32 different filters.
-   - **Reason**: Detects low-level features such as edges and textures (these are crucial for understanding the structure of MRI images).
-
-3. **First Max-Pooling Layer**
-   - **Pool Size**: (2, 2)
-   - **Strides**: 2
-   - **Description**: Reduces the spatial dimensions of the feature maps.
-   - **Reason**: Reduces computational complexity and helps in making the feature detection process invariant to small translations.
-
-4. **Second Convolutional Layer**
-   - **Filters**: 64
-   - **Kernel Size**: (3, 3)
-   - **Activation**: ReLU
-   - **Padding**: SAME
-   - **Description**: Extracts more complex features from the feature maps using 64 filters.
-   - **Reason**: Captures higher-level features and patterns which are very important for distinguishing between normal and abnormal brain tissues.
-
-5. **Second Max-Pooling Layer**
-   - **Pool Size**: (2, 2)
-   - **Strides**: 2
-   - **Description**: Further reduces the spatial dimensions of the feature maps.
-   - **Reason**: Continues to reduce computational load and helps in extracting more abstract features.
-
-6. **Dropout Layer**
-   - **Rate**: 0.6
-   - **Description**: Prevents overfitting by randomly setting 60% of the input units to 0 during training.
-   - **Reason**: Regularizes the model by preventing it from becoming too reliant on any specific neurons to improve its generalization to new data.
-
-7. **Flatten Layer**
-   - **Description**: Flattens the 3D feature maps to a 1D vector to be fed into the dense layers.
-   - **Reason**: Prepares the data for the fully connected dense layers by transforming it into a suitable format.
-
-8. **First Dense Layer**
-   - **Units**: 128
-   - **Activation**: ReLU
-   - **Regularization**: L2 with a factor of 0.001
-   - **Description**: Learns high-level features and patterns from the flattened input.
-   - **Reason**: Adds non-linearity and helps in learning complex patterns that are necessary for classification.
-
-9. **Output Dense Layer**
-   - **Units**: 1
-   - **Activation**: Sigmoid
-   - **Description**: Produces a probability indicating the presence of a tumor.
-   - **Reason**: Outputs a probability score that helps in the binary classification decisions (tumor/no tumor).
-
-### Training Process
-
-#### Data Preparation
-
-1. **Loading Data**
-   - The `get_samples` function loads and shuffles image file paths for training.
-   - Images are read, resized to 50x50 pixels, and labeled based on their directory ("yes" for tumor, "no" for no tumor).
-   - **Reason**: Makes sure that the data is in a uniform format and that there is a balanced distribution of classes.
-
-2. **Splitting Data**
-   - Data is split into training and validation sets, with the last 400 images reserved for validation.
-   - **Reason**: This allows the model to be evaluated on unseen data to help in monitoring its generalization ability.
-
-#### Model Compilation
-
-- **Optimizer**: AdamW (Adam with Weight Decay)
-  - **Learning Rate**: 0.001
-  - **Weight Decay**: 1e-5
-  - **Reason**: AdamW combines the benefits of Adam (adaptive learning rates) with weight decay, and this helps in preventing overfitting.
-- **Loss Function**: Binary Crossentropy
-  - **Reason**: Suitable for binary classification tasks as it measures the performance of the model in terms of probability error.
-- **Metrics**: Accuracy, AUC (Area Under Curve), Precision, Recall
-  - **Reason**: Provides a readable and understandable evaluation of the model’s performance across various aspects.
-
-#### Callbacks
-
-- **Early Stopping**: Monitors validation loss, stops training if it doesn't improve for 30 epochs, and restores the best weights.
-  - **Reason**: Prevents overfitting and ensures the model retains the best weights.
-- **ReduceLROnPlateau**: Reduces the learning rate by a factor of 0.5 if the validation loss doesn't improve for 5 epochs.
-  - **Reason**: Helps in fine-tuning the learning process and lets the model to converge better.
-- **TensorBoard**: Logs training process for visualization in TensorBoard.
-  - **Reason**: Shows valuable data of the training process and allows for better debugging and understanding of the model’s behavior.
-- **ModelCheckpoint**: Saves the best model based on validation precision.
-  - **Reason**: Makes sure the best-performing model is saved, which can be used for inference and further evaluation.
-
-#### Training
-
-The `train` function fits the model on the training data, using the specified callbacks to optimize the training process. The model is trained for up to 500 epochs but can stop early if the early stopping criterion is met.
-
-#### Steps
-
-1. **Initialization**: Model and optimizer are initialized with the specified parameters.
-2. **Fitting**: Model is trained on the training data with the specified callbacks and validation data.
-3. **Evaluation**: After training, the model is evaluated on the validation set to monitor its performance.
-
-### Prediction Process
-
-#### Loading the Model
-
-The `get_model` function loads the trained model and evaluates its performance on a validation set to ensure it is working correctly.
-
-#### Making Predictions
-
-1. **Image Preprocessing**: New MRI images are preprocessed similarly to the training images (resized to 50x50 pixels).
-2. **Model Prediction**: The model predicts the probability of a tumor being present.
-3. **Output**: The predicted class (tumor/no tumor) and confidence level are shown.
-
-#### Steps
-
-1. **Loading**: The trained model is loaded.
-2. **Preprocessing**: The input image is preprocessed to match the training data format.
-3. **Prediction**: The model predicts the probability of a tumor.
-4. **Output**: The result is displayed, indicating the presence or absence of a tumor with a confidence score.
-
-## Code Explanation
-
-### mask.py
-
-#### Role
-The `mask.py` script is responsible for processing MRI images to extract the brain region. It has functions for cropping the images and identifying the largest contours which represent the brain area.
-
-#### Functions
-
-##### get_max_contour(contours)
-- **Description**: This function finds and returns the largest contour from a list of contours.
-- **Parameters**: 
-  - `contours`: The list of contours obtained from the image.
-- **Returns**: The largest contour.
-
-##### crop_img(gray, img, file)
-- **Description**: This function crops the image to the bounding box of the largest contour found.
-- **Parameters**: 
-  - `gray`: Grayscale version of the image.
-  - `img`: Original image.
-  - `file`: Filename (currently not used in the function).
-- **Returns**: Cropped image.
-
-##### extract_brain(gray, img, buffer)
-- **Description**: This function extracts the brain region from the image using morphological operations and contour detection.
-- **Parameters**: 
-  - `gray`: Grayscale version of the image.
-  - `img`: Original image.
-  - `buffer`: Padding buffer for the cropping.
-- **Returns**: The extracted brain region and a boolean flag indicating success.
-
-### modeler.py
-
-#### Role
-The `modeler.py` script is responsible for training the brain tumor detection model ("main file"). It has functions for loading and processing image data, building the CNN model, and training the model.
-
-#### Functions
-
-##### is_image(file_path)
-- **Description**: This function checks if a file is a valid image.
-- **Parameters**: 
-  - `file_path`: Path to the file.
-- **Returns**: Boolean indicating whether the file is an image.
-
-##### get_samples()
-- **Description**: This function retrieves and shuffles the list of image file paths for training.
-- **Parameters**: None
-- **Returns**: List of image file paths.
-
-##### get_test_samples(size)
-- **Description**: This function loads and processes test images.
-- **Parameters**: 
-  - `size`: Size to which the images should be resized.
-- **Returns**: Numpy array of processed test images.
-
-##### get_test_sample(img_name)
-- **Description**: This function loads and processes a single test image by name.
-- **Parameters**: 
-  - `img_name`: Name of the test image file.
-- **Returns**: Numpy array of the processed test image.
-
-##### classify(img_paths, size)
-- **Description**: This function loads and processes images for classification.
-- **Parameters**: 
-  - `img_paths`: List of image file paths.
-  - `size`: Size to which the images should be resized.
-- **Returns**: Tuple of Numpy arrays (images, labels).
-
-##### train(read_images, properties)
-- **Description**: This function builds and trains the CNN model using the provided images and labels.
-- **Parameters**: 
-  - `read_images`: Numpy array of images.
-  - `properties`: Numpy array of labels.
-- **Returns**: None
-
-
-### predictor.py
-
-#### Description
-The `predictor.py` script is used for loading the trained model and making predictions on new MRI images.
-
-#### Functions
-
-##### get_test_sample(img_name, size)
-- **Description**: This function loads and processes a single test image by name.
-- **Parameters**: 
-  - `img_name`: Name of the test image file.
-  - `size`: Size to which the images should be resized.
-- **Returns**: Numpy array of the processed test image.
-
-##### get_model(num=0)
-- **Description**: This function loads the trained model and evaluates its performance on the validation set.
-- **Parameters**: 
-  - `num`: Model version number to load.
-- **Returns**: Tuple (model, metrics dictionary).
-
-### How the Code Works
-
-1. **Preprocessing (mask.py)**:
-   - The script processes the MRI images by converting them to grayscale and then applying morphological operations to isolate the brain region.
-   - The largest contour is identified and used to crop the image to focus on the brain area.
-
-2. **Training (modeler.py)**:
-   - The script loads and preprocesses the images, shuffles them, and splits them into training and validation sets.
-   - The CNN model is built with multiple convolutional, pooling, dropout, and dense layers.
-   - The model is trained using the training set, with early stopping and learning rate reduction callbacks to optimize the training process.
-   - The trained model is saved for later use and testing.
-
-3. **Prediction (predictor.py)**:
-   - It loads the trained model and evaluates its performance on a validation set to ensure it is working correctly.
-   - It takes new MRI images, preprocesses them similarly to the training images, and uses the model to predict whether a tumor is present.
-   - The prediction results, including the confidence level, are printed for evluation and informational purposes.
-
-## Resources for Further Reading and Learning
-
-### Deep Learning and Neural Networks
-1. **[Dive into Deep Learning (D2L)](https://d2l.ai/chapter_convolutional-neural-networks/index.html)**
-   - An interactive deep learning book with code, math, and discussions. Free and open-source.
-
-2. **[TensorFlow Official Documentation](https://www.tensorflow.org/tutorials/images/cnn)**
-   - Official tutorials and documentation for TensorFlow with guides on building convolutional neural networks. Free and open-source.
-
-3. **[Deep Learning with Python Notebooks by François Chollet](https://github.com/fchollet/deep-learning-with-python-notebooks)**
-   - Jupyter notebooks that supplement the book "Deep Learning with Python" by François Chollet. Free and open-source.
-
-### Image Processing and Computer Vision
-4. **[Practical Python and OpenCV by Adrian Rosebrock](https://www.pyimagesearch.com/practical-python-opencv/)**
-   - A practical guide to learning computer vision with Python and OpenCV. Free articles available on the blog.
-
-5. **[ImageNet Large Scale Visual Recognition Challenge (ILSVRC)](http://www.image-net.org/challenges/LSVRC/)**
-   - A large-scale image recognition challenge. Free and open-source.
-
-### Medical Imaging
-6. **[The Cancer Imaging Archive (TCIA)](https://www.cancerimagingarchive.net/)**
-   - A large archive of medical images of cancer accessible for public download. Free and open-source.
+Use the "Deploy to Streamlit" badge above (one tap). Manual: share.streamlit.io, branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13. No secrets. Weights (6 MB) are in the repo.

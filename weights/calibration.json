@@ -1,0 +1,11 @@
+{
+  "temperature": 1.5379307240398818,
+  "temperature_tta": 1.4138468234006936,
+  "ood_thresholds": {
+    "mahalanobis": 1129.53564453125,
+    "energy": -2.8729257583618164,
+    "msp": 0.40289950370788574
+  },
+  "ood_primary": "mahalanobis",
+  "use_tta_default": true
+}
