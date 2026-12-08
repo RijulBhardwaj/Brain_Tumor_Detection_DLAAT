@@ -6,7 +6,7 @@
 
 A Streamlit app that classifies a 2D brain MRI slice as *glioma / meningioma / pituitary tumour / no tumour*, gives **calibrated** probabilities, a Grad-CAM overlay, an embedding-based **out-of-distribution** flag, accepts **DICOM**, and exports a **PDF report**.
 
-[![CI](https://github.com/RijulBhardwaj/brain_tumor_detection_dlaat/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/brain_tumor_detection_dlaat/actions/workflows/ci.yml) [![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/brain_tumor_detection_dlaat&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
+[![CI](https://github.com/RijulBhardwaj/brain_tumor_detection_dlaat/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RijulBhardwaj/brain_tumor_detection_dlaat/actions/workflows/ci.yml) [![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/brain_tumor_detection_dlaat&branch=main&mainModule=streamlit_app.py)
 
 ## Screenshots
 
@@ -84,4 +84,4 @@ CI runs the tests and lint.
 
 ## Deploy
 
-Use the "Deploy to Streamlit" badge above (one tap). Manual: share.streamlit.io, branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13. No secrets. Weights (6 MB) are in the repo.
+Use the "Deploy to Streamlit" badge above (one tap). Manual: share.streamlit.io, branch `main`, main file `streamlit_app.py`, Python 3.13. No secrets. Weights (6 MB) are in the repo.
