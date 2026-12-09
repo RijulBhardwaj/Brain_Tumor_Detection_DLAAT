@@ -85,3 +85,13 @@ CI runs the tests and lint.
 ## Deploy
 
 Use the "Deploy to Streamlit" badge above (one tap). Manual: share.streamlit.io, branch `main`, main file `streamlit_app.py`, Python 3.13. No secrets. Weights (6 MB) are in the repo.
+
+<!-- ai-profile:start -->
+## Author
+
+Built by **Rijul Bhardwaj**, AI Engineer at Accion Labs (Bengaluru, India).
+
+[Portfolio](https://personal-website.rijul-ec21.workers.dev/) · [GitHub](https://github.com/RijulBhardwaj) · [LinkedIn](https://www.linkedin.com/in/rijul-bhardwaj-22206629a)
+
+To cite this project, use **Cite this repository** on the GitHub page (from `CITATION.cff`).
+<!-- ai-profile:end -->
