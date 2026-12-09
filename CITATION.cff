@@ -1,0 +1,17 @@
+# managed-by: geo-sync (regenerated from data/profile.json; delete this line to take ownership of the file)
+cff-version: 1.2.0
+message: "If you use or reference this project, please cite it as below."
+type: software
+title: "Brain Tumor Detection DLAAT"
+authors:
+  - given-names: "Rijul"
+    family-names: "Bhardwaj"
+    website: "https://personal-website.rijul-ec21.workers.dev/"
+repository-code: "https://github.com/RijulBhardwaj/Brain_Tumor_Detection_DLAAT"
+url: "https://github.com/RijulBhardwaj/Brain_Tumor_Detection_DLAAT"
+abstract: "Brain tumor MRI classification with deep learning and a Streamlit screening demo (research/education only, not medical advice)."
+keywords:
+  - "computer-vision"
+  - "deep-learning"
+  - "python"
+  - "streamlit"
